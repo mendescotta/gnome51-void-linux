@@ -1,0 +1,86 @@
+Look up the Shell unit over D-Bus when sd-login cannot identify it.
+
+--- a/src/shell-util.c
++++ b/src/shell-util.c
+@@ -631,6 +631,62 @@
+ 
+   g_object_unref (task);
+ }
++static char *
++get_user_unit_from_manager (GDBusConnection *connection,
++                            GCancellable    *cancellable,
++                            GError         **error)
++{
++  g_autoptr (GError) local_error = NULL;
++  g_autoptr (GVariant) unit = NULL;
++  g_autoptr (GVariant) property = NULL;
++  g_autoptr (GVariant) id = NULL;
++  const char *path;
++
++  unit = g_dbus_connection_call_sync (connection,
++                                      "org.freedesktop.systemd1",
++                                      "/org/freedesktop/systemd1",
++                                      "org.freedesktop.systemd1.Manager",
++                                      "GetUnitByPID",
++                                      g_variant_new ("(u)", (guint32) getpid ()),
++                                      G_VARIANT_TYPE ("(o)"),
++                                      G_DBUS_CALL_FLAGS_NO_AUTO_START,
++                                      1000, cancellable, &local_error);
++  if (!unit)
++    {
++      g_autofree char *name = g_dbus_error_get_remote_error (local_error);
++
++      if (g_error_matches (local_error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) ||
++          g_error_matches (local_error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER) ||
++          g_strcmp0 (name, "org.freedesktop.systemd1.NoUnitForPID") == 0)
++        return NULL;
++
++      g_propagate_error (error, g_steal_pointer (&local_error));
++      return NULL;
++    }
++
++  g_variant_get (unit, "(&o)", &path);
++  property = g_dbus_connection_call_sync (connection,
++                                          "org.freedesktop.systemd1", path,
++                                          "org.freedesktop.DBus.Properties",
++                                          "Get",
++                                          g_variant_new ("(ss)", "org.freedesktop.systemd1.Unit", "Id"),
++                                          G_VARIANT_TYPE ("(v)"),
++                                          G_DBUS_CALL_FLAGS_NO_AUTO_START,
++                                          1000, cancellable, error);
++  if (!property)
++    return NULL;
++
++  g_variant_get (property, "(v)", &id);
++  if (!g_variant_is_of_type (id, G_VARIANT_TYPE_STRING))
++    {
++      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
++                           "Invalid systemd unit Id");
++      return NULL;
++    }
++
++  return g_variant_dup_string (id, NULL);
++}
++
+ #endif /* HAVE_SYSTEMD */
+ 
+ static void
+@@ -663,6 +719,18 @@
+    * This way we determine whether the session is managed using systemd.
+    */
+   res = sd_pid_get_user_unit (getpid (), &self_unit);
++  if (res == -ESRCH)
++    {
++      self_unit = get_user_unit_from_manager (connection, cancellable, &error);
++      if (error)
++        {
++          g_prefix_error (&error, "Error fetching own systemd unit: ");
++          g_task_return_error (task, error);
++          return;
++        }
++
++      res = self_unit ? 0 : -ENODATA;
++    }
+ 
+   if (res == -ENODATA ||
+       (res >= 0 && !g_str_has_prefix (self_unit, "org.gnome.Shell")))
