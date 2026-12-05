@@ -1,9 +1,10 @@
 # Template file for 'gnome-settings-daemon'
 pkgname=gnome-settings-daemon
 version=51.1
-revision=1
+revision=3
 build_style=meson
-configure_args="-Dsystemd=false -Delogind=true"
+configure_args="-Dsystemd=true -Delogind=false
+ -Dsystemduserunitdir=/usr/lib/systemd/user"
 hostmakedepends="cmake docbook-xsl gettext glib-devel libglib-devel libxslt
  perl pkg-config polkit"
 makedepends="NetworkManager-devel alsa-lib-devel colord-devel cups-devel gcr4-devel
