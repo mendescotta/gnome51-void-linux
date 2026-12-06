@@ -1,10 +1,10 @@
 # Template file for 'gnome-shell'
 pkgname=gnome-shell
 version=51.1
-revision=4
+revision=3
 build_style=meson
 build_helper=gir
-configure_args="-Dsystemd=true -Dsystemduserunitdir=/usr/lib/systemd/user -Dtests=false"
+configure_args="-Dsystemd=false -Dtests=false"
 hostmakedepends="libxslt pkg-config python3 sassc
  asciidoc perl glib-devel gettext gjs-devel gtk-update-icon-cache
  python3-docutils"

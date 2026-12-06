@@ -19,11 +19,6 @@ checkout. They clone the `gnome51` branch of the fork above, not this repo.
 
 ## GNOME 51
 
-The gnome-session, gnome-shell, gdm, gnome-desktop and gnome-settings-daemon templates
-build for [runitd](https://github.com/mendescotta/runitd) (the user-session systemd1
-provider): units are on and the old no-systemd patches are gone. gnome-session depends on
-runitd, so install it from the same repository.
-
 ```
 ./install-gnome51.sh -n      # preview
 ./install-gnome51.sh -e      # build, install, switch the display manager to GDM
