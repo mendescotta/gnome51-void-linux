@@ -30,7 +30,7 @@ REBUILDS="cheese cheese-devel libcheese eog eog-devel evince evince-devel libevi
  evolution evolution-devel totem libtotem totem-devel
  xdg-desktop-portal-gtk removed-packages
  gnome gnome-apps gnome-games-collection
- baobab gnome-calculator gnome-calendar gnome-characters gnome-clocks
+ gnome-calculator gnome-calendar gnome-characters gnome-clocks
  gnome-connections gnome-console gnome-contacts gnome-maps gnome-music
  gnome-software gnome-system-monitor gnome-text-editor gnome-tour gnome-weather
  glycin libshumate simple-scan"
